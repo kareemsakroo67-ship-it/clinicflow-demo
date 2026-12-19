@@ -1,0 +1,87 @@
+/* ============================================================
+   ClinicFlow — mobile layout fixes
+   Layout only. No copy, data or feature changes.
+   Loaded after the main stylesheet, so these rules win.
+   ============================================================ */
+
+/* 1) Grid children must be allowed to shrink.
+      A table with min-w-[560px] inside a grid item otherwise stretches the
+      track and pushes the whole page to 578px on a 390px phone. */
+@media (max-width: 1023.98px) {
+  .grid > * { min-width: 0; }
+}
+
+/* 2) Dashboard "latest appointments" table -> stacked rows on phones.
+      Every cell is kept; nothing is hidden. */
+@media (max-width: 640px) {
+  table.min-w-\[560px\] {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    border-collapse: separate;
+  }
+  table.min-w-\[560px\] thead { display: none; }
+  table.min-w-\[560px\] tbody { display: block; }
+  table.min-w-\[560px\] tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "patient status"
+      "doctor  date"
+      "id      id";
+    align-items: center;
+    gap: 6px 12px;
+    padding: 12px 14px;
+  }
+  table.min-w-\[560px\] td {
+    display: block;
+    padding: 0 !important;
+    border: 0;
+    text-align: start;
+  }
+  table.min-w-\[560px\] td:nth-child(1) { grid-area: patient; }
+  table.min-w-\[560px\] td:nth-child(2) { grid-area: doctor; }
+  table.min-w-\[560px\] td:nth-child(3) { grid-area: date; text-align: end; }
+  table.min-w-\[560px\] td:nth-child(4) { grid-area: status; justify-self: end; }
+  table.min-w-\[560px\] td:nth-child(5) {
+    grid-area: id;
+    text-align: start;
+    font-size: 10.5px;
+    letter-spacing: 0.02em;
+    padding-top: 2px !important;
+  }
+}
+
+/* 3) Week calendar: one day per screen with snap, so the 7-column grid
+      does not sit half-clipped. Desktop keeps the full week. */
+@media (max-width: 640px) {
+  main .overflow-x-auto:has(> .grid.min-w-\[820px\]) {
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  main .overflow-x-auto > .grid.min-w-\[820px\] {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    min-width: 0;
+  }
+  main .overflow-x-auto > .grid.min-w-\[820px\] > * {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
+
+/* 4) Booking flow: time-slot labels must not break across lines. */
+@media (max-width: 640px) {
+  [role="dialog"] .grid.grid-cols-3 > button {
+    white-space: nowrap;
+    padding-inline: 2px;
+  }
+}
+
+/* 5) Small comfort fixes for touch. */
+@media (max-width: 640px) {
+  .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+  main table.min-w-\[560px\] tr:hover { background: transparent; }
+}
